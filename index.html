@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axiom AI NPC Pipeline | 자연어 입력 → LLM → NPC 감정·3D 이벤트</title>
+  <meta name="description" content="플레이어 자연어 입력이 AI를 거쳐 NPC 감정 데이터 변화와 3D 이벤트 트리거로 이어지는 Axiom 데이터 파이프라인 인포그래픽 사이트" />
+  <meta property="og:title" content="Axiom AI NPC 데이터 파이프라인" />
+  <meta property="og:description" content="자연어 입력 → LLM → NPC 감정·신뢰도 변화 → 3D 이벤트 트리거" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/axiom-pipeline-infographic.png" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div class="scroll-meter" aria-hidden="true"><span id="scrollMeter"></span></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Axiom Pipeline Home">
+      <span class="brand-mark">A</span>
+      <span>Axiom Pipeline</span>
+    </a>
+    <nav class="top-nav" aria-label="주요 섹션">
+      <a href="#overview">한눈에 보기</a>
+      <a href="#pipeline">7단계 흐름</a>
+      <a href="#data">데이터 구조</a>
+      <a href="#scripts">스크립트 맵</a>
+      <a class="nav-cta" href="assets/axiom-pipeline-infographic.png" download>인포그래픽 받기</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero section-shell">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">AI NPC Interaction Pipeline</p>
+        <h1>플레이어의 자연어 입력이<br />NPC의 감정 변화와 3D 이벤트로 이어지는 과정</h1>
+        <p class="hero-lead">
+          이 사이트는 Unity 프로젝트 <strong>Axiom</strong>의 FreeChat, DialogueFlow, DialogueMaking 구조를
+          코드 비전문가도 이해할 수 있도록 하나의 데이터 흐름으로 풀어낸 설명 페이지입니다.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#overview">흐름 먼저 보기</a>
+          <a class="button ghost" href="references/pipeline_diagram.html">원본 상세 다이어그램</a>
+        </div>
+      </div>
+      <div class="hero-card reveal delay-1" aria-label="핵심 요약">
+        <div class="hero-card-top">
+          <span class="pulse-dot"></span>
+          <span>Runtime Flow Summary</span>
+        </div>
+        <ol class="mini-flow">
+          <li><b>Player</b><span>NPC에게 자연어 문장 입력</span></li>
+          <li><b>Game</b><span>신뢰도·감정·히스토리와 함께 요청 생성</span></li>
+          <li><b>LLM</b><span>대사, 감정, 신뢰도, 종료 여부 판단</span></li>
+          <li><b>Unity</b><span>NPC UI와 Dialogue System 변수 동기화</span></li>
+          <li><b>Flow</b><span>성공/실패 결과로 다음 3D 이벤트 결정</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="overview" class="section-shell overview">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Infographic</p>
+        <h2>전체 파이프라인 한 장 요약</h2>
+        <p>기존 HTML 다이어그램의 기술 정보를 줄이고, 발표 자료나 README에 바로 넣기 쉬운 한 장짜리 구조로 재정리했습니다.</p>
+      </div>
+      <figure class="infographic-frame reveal delay-1">
+        <img src="assets/axiom-pipeline-infographic.svg" alt="Axiom AI NPC 데이터 파이프라인 인포그래픽" />
+        <figcaption>
+          플레이어 입력 → 요청 빌드 → LLM 처리 → 응답 파싱 → NPC 상태 갱신 → 플로우/3D 이벤트 → 저장·로그.
+        </figcaption>
+      </figure>
+      <div class="download-row reveal delay-2">
+        <a class="button primary" href="assets/axiom-pipeline-infographic.png" download>PNG 다운로드</a>
+        <a class="button ghost" href="assets/axiom-pipeline-infographic.svg" download>SVG 다운로드</a>
+        <a class="button ghost" href="references/pipeline_compact.html">원본 컴팩트 다이어그램</a>
+      </div>
+    </section>
+
+    <section class="section-shell plain-language">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Plain-language explanation</p>
+        <h2>코드를 모르는 사람을 위한 설명</h2>
+        <p>이 파이프라인은 “플레이어가 말하면 AI가 NPC의 마음을 다시 계산하고, 그 결과로 게임 월드가 반응한다”는 구조입니다.</p>
+      </div>
+      <div class="plain-grid">
+        <article class="plain-card reveal">
+          <span class="plain-num">01</span>
+          <h3>플레이어가 말한다</h3>
+          <p>플레이어의 문장은 단순 텍스트가 아니라, 현재 NPC와의 관계를 바꾸는 입력 데이터가 됩니다.</p>
+        </article>
+        <article class="plain-card reveal delay-1">
+          <span class="plain-num">02</span>
+          <h3>게임이 맥락을 붙인다</h3>
+          <p>NPC의 성격, 퀘스트 목표, 현재 신뢰도, 감정, 이전 대화 기록이 하나의 요청으로 묶입니다.</p>
+        </article>
+        <article class="plain-card reveal delay-2">
+          <span class="plain-num">03</span>
+          <h3>AI가 판단한다</h3>
+          <p>AI는 NPC의 다음 대사뿐 아니라 기본 감정, 세부 감정, 신뢰도 점수, 대화 지속 여부를 함께 반환합니다.</p>
+        </article>
+        <article class="plain-card reveal delay-3">
+          <span class="plain-num">04</span>
+          <h3>게임 월드가 반응한다</h3>
+          <p>Unity는 감정 초상화와 신뢰도 UI를 갱신하고, 성공/실패에 따라 다음 3D 오브젝트와 이벤트를 활성화합니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="pipeline" class="section-shell pipeline-section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Step-by-step pipeline</p>
+        <h2>7단계 데이터 흐름</h2>
+        <p>아래 단계는 실제 런타임에서 데이터가 이동하는 순서입니다. 각 단계는 담당 스크립트와 결과 데이터를 함께 표시합니다.</p>
+      </div>
+
+      <div class="timeline" aria-label="Axiom 데이터 파이프라인 단계">
+        <article class="timeline-step reveal" style="--accent:#79c0ff">
+          <div class="step-index">1</div>
+          <div class="step-body">
+            <h3>플레이어 자연어 입력 수집</h3>
+            <p><code>FreeChatSceneController</code>가 전송 버튼 클릭을 받아 <code>userInput</code>, <code>sessionId</code>, 이전 <code>turns[]</code>를 준비합니다.</p>
+            <ul>
+              <li>원시 텍스트: 플레이어가 직접 입력한 문장</li>
+              <li>세션 상태: NPC별 초기/현재 신뢰도와 감정</li>
+              <li>대화 히스토리: user / assistant 역할별 누적 기록</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline-step reveal" style="--accent:#bc8cff">
+          <div class="step-index">2</div>
+          <div class="step-body">
+            <h3>FreeChatRequest 빌드</h3>
+            <p><code>NpcPromptTableSO</code>가 NPC의 성격, 세계관, 응답 스타일, 퀘스트 성공 조건을 시스템 프롬프트로 조립합니다.</p>
+            <ul>
+              <li>AI에게 전달되는 컨텍스트: 현재 신뢰도, 감정 라벨, 가능한 기본 감정 목록</li>
+              <li>출력 제약: 감정은 목록 중 하나, 세부 감정은 2개, 신뢰도는 0–100 절댓값</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline-step reveal" style="--accent:#ffa657">
+          <div class="step-index">3</div>
+          <div class="step-body">
+            <h3>백엔드 API와 상용 LLM 처리</h3>
+            <p><code>BackendApiClient</code>가 <code>UnityWebRequest</code>로 백엔드 <code>freeTurn</code> 엔드포인트에 JSON을 전송합니다.</p>
+            <ul>
+              <li>백엔드는 시스템 프롬프트와 대화 히스토리를 LLM에 전달</li>
+              <li>LLM은 “NPC처럼 말하기”와 “게임 데이터로 판단하기”를 동시에 수행</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline-step reveal" style="--accent:#56d364">
+          <div class="step-index">4</div>
+          <div class="step-body">
+            <h3>FreeChatResponse 파싱</h3>
+            <p>응답은 <code>replyText</code>, <code>baseEmotionLabel</code>, <code>subEmotionLabels</code>, <code>trustScore</code>, <code>dialogueAction</code>으로 분해됩니다.</p>
+            <ul>
+              <li>정상 응답이면 UI와 상태 갱신으로 이동</li>
+              <li>타임아웃·HTTP 오류·잘못된 감정값은 에러 흐름으로 처리</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline-step reveal" style="--accent:#ff7b72">
+          <div class="step-index">5</div>
+          <div class="step-body">
+            <h3>NPC 감정·신뢰도 상태 갱신</h3>
+            <p><code>NpcStatusCardView</code>와 <code>NpcSessionStateManager</code>가 초상화, 감정 텍스트, 신뢰도 슬라이더, Dialogue System 변수를 동기화합니다.</p>
+            <ul>
+              <li>감정 변화: base emotion + sub emotions 표시</li>
+              <li>신뢰도 변화: 0–100 점수로 슬라이더와 변수 반영</li>
+              <li>DialogueManager 변수: <code>Trust_npcId</code>, <code>Emotion_npcId</code></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline-step reveal" style="--accent:#e3b341">
+          <div class="step-index">6</div>
+          <div class="step-body">
+            <h3>성공/실패 분기와 3D 이벤트 트리거</h3>
+            <p><code>dialogueAction</code>이 <code>quit</code>이거나 최대 턴에 도달하면 신뢰도 기준으로 성공/실패를 판정하고 <code>FlowOrchestrator</code>가 다음 스텝을 선택합니다.</p>
+            <ul>
+              <li><code>trustScore ≥ 60</code>: 퀘스트 성공 흐름</li>
+              <li><code>trustScore &lt; 60</code>: 퀘스트 실패 흐름</li>
+              <li><code>FlowLocationTrigger</code>: NPC, 버튼, 맵 오브젝트 클릭으로 스텝 이동</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline-step reveal" style="--accent:#39d353">
+          <div class="step-index">7</div>
+          <div class="step-body">
+            <h3>진행 저장과 텔레메트리</h3>
+            <p><code>FlowProgressRuntimeService</code>는 완료 스텝과 위치 복원 데이터를 저장하고, <code>BackendEventLogger</code>는 UI 이벤트를 서버 로그로 남깁니다.</p>
+            <ul>
+              <li>저장: completedStepIds, 현재 stepId, 맵 위치</li>
+              <li>로그: sessionId, sceneId, npcId, eventName, payload</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="data" class="section-shell data-section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Data contract</p>
+        <h2>AI에게 보내고, AI에게서 받는 데이터</h2>
+        <p>AI는 자유롭게 말하지만, 게임은 안정적으로 처리하기 위해 정해진 JSON 구조로 요청과 응답을 주고받습니다.</p>
+      </div>
+
+      <div class="tabs reveal" role="tablist" aria-label="요청과 응답 예시">
+        <button class="tab is-active" type="button" data-tab="request" role="tab" aria-selected="true">Request</button>
+        <button class="tab" type="button" data-tab="response" role="tab" aria-selected="false">Response</button>
+        <button class="tab" type="button" data-tab="branch" role="tab" aria-selected="false">Branch Result</button>
+      </div>
+
+      <div class="code-panels reveal delay-1">
+        <pre class="code-panel is-active" data-panel="request"><code>{
+  "sessionId": "&lt;Guid&gt;",
+  "sceneId": "Village_Test_scene_Dial",
+  "npcId": "npc_01",
+  "userInput": "플레이어가 입력한 자연어 문장",
+  "systemPrompt": "NPC 성격 + 세계관 + 퀘스트 조건",
+  "currentTrust": 45,
+  "currentEmotionLabel": "슬픔/무기력함, 체념",
+  "baseEmotions": ["기쁨", "슬픔", "분노", "공포", "혐오", "놀람"],
+  "turns": [
+    { "role": "user", "content": "...", "createdAtIso": "..." },
+    { "role": "assistant", "content": "...", "createdAtIso": "..." }
+  ]
+}</code></pre>
+
+        <pre class="code-panel" data-panel="response"><code>{
+  "replyText": "NPC가 실제로 말하는 대사",
+  "baseEmotionLabel": "슬픔",
+  "subEmotionLabels": "무기력함, 체념",
+  "emotionLabel": "슬픔/무기력함, 체념",
+  "trustScore": 52,
+  "dialogueAction": "continue",
+  "internalNote": "AI 판단 메모"
+}</code></pre>
+
+        <pre class="code-panel" data-panel="branch"><code>{
+  "dialogueAction": "quit",
+  "trustScore": 63,
+  "questResult": "success",
+  "blackboard": {
+    "LastFreeInputSuccess": true,
+    "TrustDelta": 18,
+    "LastFreeInputUserText": "플레이어의 마지막 입력"
+  },
+  "nextStep": "success_gameplay_event"
+}</code></pre>
+      </div>
+    </section>
+
+    <section class="section-shell trigger-section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">3D event trigger</p>
+        <h2>NPC 감정 변화가 3D 씬 이벤트로 이어지는 방식</h2>
+        <p>AI의 판단 결과는 단순 대사 출력에서 끝나지 않고, Flow 시스템을 통해 씬 오브젝트 활성화와 위치 트리거로 연결됩니다.</p>
+      </div>
+
+      <div class="trigger-grid">
+        <div class="trigger-card reveal">
+          <span class="trigger-label">FreeChat Result</span>
+          <h3>대화 결과 생성</h3>
+          <p><code>FreeChatSystemsAdapter</code>가 성공/실패와 마지막 입력, 신뢰도 변화를 정리합니다.</p>
+        </div>
+        <div class="trigger-arrow" aria-hidden="true">→</div>
+        <div class="trigger-card reveal delay-1">
+          <span class="trigger-label">Blackboard</span>
+          <h3>분기 데이터 저장</h3>
+          <p><code>FlowBlackboard</code>가 <code>LastFreeInputSuccess</code> 같은 bool 값을 다음 단계 판단용으로 보관합니다.</p>
+        </div>
+        <div class="trigger-arrow" aria-hidden="true">→</div>
+        <div class="trigger-card reveal delay-2">
+          <span class="trigger-label">Flow</span>
+          <h3>다음 스텝 선택</h3>
+          <p><code>FlowOrchestrator</code>가 성공/실패/명시 점프/순차 진행 중 어떤 루트로 갈지 결정합니다.</p>
+        </div>
+        <div class="trigger-arrow" aria-hidden="true">→</div>
+        <div class="trigger-card reveal delay-3">
+          <span class="trigger-label">3D Scene</span>
+          <h3>오브젝트 이벤트 실행</h3>
+          <p><code>FlowLocationTrigger</code>가 NPC, 버튼, 맵 오브젝트의 클릭 이벤트와 스텝 이동을 실행합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="scripts" class="section-shell scripts-section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Script map</p>
+        <h2>핵심 스크립트 역할 지도</h2>
+        <p>아래 표는 “어떤 스크립트가 어떤 책임을 맡는지”를 빠르게 파악하기 위한 요약입니다.</p>
+      </div>
+
+      <div class="table-wrap reveal delay-1">
+        <table>
+          <thead>
+            <tr>
+              <th>영역</th>
+              <th>스크립트</th>
+              <th>주요 책임</th>
+              <th>연결 대상</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="pill cyan">입력</span></td><td><code>FreeChatSceneController.cs</code></td><td>자연어 입력 수집, 요청 조립, 응답 처리 총괄</td><td>BackendApiClient, NpcSessionStateManager</td></tr>
+            <tr><td><span class="pill purple">프롬프트</span></td><td><code>NpcPromptTableSO.cs</code></td><td>NPC별 시스템 프롬프트와 출력 제약 생성</td><td>FreeChatSceneController</td></tr>
+            <tr><td><span class="pill orange">API</span></td><td><code>BackendApiClient.cs</code></td><td>HTTP POST, 응답 역직렬화, 오류 처리</td><td>FreeChatBackendConfig, Cloud Functions</td></tr>
+            <tr><td><span class="pill orange">모델</span></td><td><code>FreeChatModels.cs</code></td><td>Request, Response, Turn 데이터 구조 정의</td><td>BackendApiClient</td></tr>
+            <tr><td><span class="pill pink">NPC 상태</span></td><td><code>NpcSessionStateManager.cs</code></td><td>신뢰도·감정 런타임 저장, Dialogue System 변수 동기화</td><td>NpcStatusCardView, DialogueManager</td></tr>
+            <tr><td><span class="pill pink">NPC UI</span></td><td><code>NpcStatusCardView.cs</code></td><td>감정 초상화, 감정 텍스트, 신뢰도 슬라이더 갱신</td><td>NpcSessionStateManager</td></tr>
+            <tr><td><span class="pill yellow">플로우</span></td><td><code>FlowOrchestrator.cs</code></td><td>단계 전환, 조건 분기, 3D 씬 오브젝트 활성화</td><td>PhaseRegistry, FlowBlackboard</td></tr>
+            <tr><td><span class="pill yellow">트리거</span></td><td><code>FlowLocationTrigger.cs</code></td><td>NPC·버튼·맵 오브젝트 클릭으로 스텝 이동</td><td>FlowOrchestrator</td></tr>
+            <tr><td><span class="pill green">저장</span></td><td><code>FlowProgressRuntimeService.cs</code></td><td>완료 스텝 기록, 세이브 엔트리 생성, 위치 복원</td><td>SaveSystem</td></tr>
+            <tr><td><span class="pill green">로그</span></td><td><code>BackendEventLogger.cs</code></td><td>sessionId 기반 UI 이벤트 텔레메트리 기록</td><td>BackendApiClient, Cloud Functions</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-shell deploy-section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">GitHub Pages ready</p>
+        <h2>업로드 구조</h2>
+        <p>압축 파일을 풀어서 저장소 루트에 그대로 올리면 GitHub Pages에서 작동하도록 구성했습니다. 빌드 과정이나 외부 라이브러리가 필요 없습니다.</p>
+      </div>
+      <div class="file-tree reveal delay-1" aria-label="파일 구조">
+        <pre><code>axiom-ai-npc-pipeline-site/
+├─ index.html
+├─ README.md
+├─ .nojekyll
+├─ assets/
+│  ├─ axiom-pipeline-infographic.svg
+│  ├─ axiom-pipeline-infographic.png
+│  └─ favicon.svg
+├─ src/
+│  ├─ styles.css
+│  └─ script.js
+└─ references/
+   ├─ pipeline_compact.html
+   └─ pipeline_diagram.html</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Axiom Unity URP Project · FreeChat / DialogueFlow / DialogueMaking · GitHub Pages static site</p>
+    <p><a href="#top">맨 위로</a></p>
+  </footer>
+
+  <script src="src/script.js"></script>
+</body>
+</html>

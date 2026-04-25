@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axiom — 플레이어 입력 → LLM → NPC 감정·이벤트 데이터 파이프라인</title>
+<style>
+  :root {
+    --bg: #0e1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --cyan: #79c0ff;
+    --green: #56d364;
+    --purple: #bc8cff;
+    --orange: #ffa657;
+    --pink: #ff7b72;
+    --yellow: #e3b341;
+    --blue: #388bfd;
+    --teal: #39d353;
+    --arrow: #484f58;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 13px;
+    min-height: 100vh;
+    padding: 32px 24px 60px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.3px;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 40px;
+  }
+
+  /* ── LEGEND ─────────────────────────────── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  /* ── OUTER PIPELINE CONTAINER ────────────── */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    max-width: 960px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* ── PHASE BLOCK ─────────────────────────── */
+  .phase {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .phase-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .phase-title { font-size: 13px; font-weight: 600; }
+  .phase-subtitle { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+  .phase-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ── ROW INSIDE PHASE ────────────────────── */
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* ── NODE CARD ───────────────────────────── */
+  .node {
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    padding: 10px 13px;
+    flex: 1;
+    min-width: 160px;
+  }
+  .node-title {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .node-file {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    margin-bottom: 6px;
+  }
+  .node-props {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .prop {
+    font-size: 11px;
+    color: #c9d1d9;
+    display: flex;
+    gap: 5px;
+    align-items: baseline;
+  }
+  .prop-key {
+    color: var(--muted);
+    min-width: 80px;
+    flex-shrink: 0;
+    font-size: 10px;
+  }
+  .prop-val {
+    color: var(--cyan);
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 10px;
+    word-break: break-all;
+  }
+  .prop-val.green { color: var(--green); }
+  .prop-val.orange { color: var(--orange); }
+  .prop-val.purple { color: var(--purple); }
+  .prop-val.pink { color: var(--pink); }
+  .prop-val.yellow { color: var(--yellow); }
+
+  /* ── BADGE TAG ───────────────────────────── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  /* ── CONNECTOR ───────────────────────────── */
+  .connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 0;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+  .connector-line {
+    width: 2px;
+    height: 24px;
+    background: linear-gradient(to bottom, var(--border), var(--arrow));
+  }
+  .connector-arrow {
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid var(--arrow);
+  }
+  .connector-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    background: var(--bg);
+    padding: 1px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+
+  /* ── HORIZONTAL CONNECTOR ────────────────── */
+  .hrow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+  }
+  .harrow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-shrink: 0;
+  }
+  .hline {
+    height: 2px;
+    width: 24px;
+    background: var(--border);
+  }
+  .harrow-tip {
+    width: 0; height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--arrow);
+  }
+
+  /* ── WIDE LABEL BOX ──────────────────────── */
+  .label-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .label-box strong { color: var(--text); }
+
+  /* ── BRANCH BOX ──────────────────────────── */
+  .branch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .branch-split {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    align-items: flex-start;
+  }
+  .branch-node {
+    flex: 1;
+    border-radius: 8px;
+    border: 1px dashed var(--border);
+    background: var(--surface2);
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .branch-node .label { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .branch-node .cond { font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+  .branch-node .result { font-size: 11px; font-weight: 600; }
+
+  /* ── DIVIDER INSIDE PHASE ────────────────── */
+  .inner-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 2px 0;
+  }
+
+  /* ── PHASE COLORS ────────────────────────── */
+  .ph-input  .phase-header { background: rgba(121,192,255,0.08); }
+  .ph-input  .phase-num    { background: rgba(121,192,255,0.2); color: var(--cyan); }
+  .ph-input  .phase-title  { color: var(--cyan); }
+
+  .ph-build  .phase-header { background: rgba(188,140,255,0.08); }
+  .ph-build  .phase-num    { background: rgba(188,140,255,0.2); color: var(--purple); }
+  .ph-build  .phase-title  { color: var(--purple); }
+
+  .ph-api    .phase-header { background: rgba(255,166,87,0.08); }
+  .ph-api    .phase-num    { background: rgba(255,166,87,0.2); color: var(--orange); }
+  .ph-api    .phase-title  { color: var(--orange); }
+
+  .ph-parse  .phase-header { background: rgba(86,211,100,0.08); }
+  .ph-parse  .phase-num    { background: rgba(86,211,100,0.2); color: var(--green); }
+  .ph-parse  .phase-title  { color: var(--green); }
+
+  .ph-npc    .phase-header { background: rgba(255,123,114,0.08); }
+  .ph-npc    .phase-num    { background: rgba(255,123,114,0.2); color: var(--pink); }
+  .ph-npc    .phase-title  { color: var(--pink); }
+
+  .ph-flow   .phase-header { background: rgba(227,179,65,0.08); }
+  .ph-flow   .phase-num    { background: rgba(227,179,65,0.2); color: var(--yellow); }
+  .ph-flow   .phase-title  { color: var(--yellow); }
+
+  .ph-save   .phase-header { background: rgba(57,211,83,0.08); }
+  .ph-save   .phase-num    { background: rgba(57,211,83,0.2); color: var(--teal); }
+  .ph-save   .phase-title  { color: var(--teal); }
+
+  /* ── JSON BLOCK ──────────────────────────── */
+  .json-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 10px;
+    line-height: 1.7;
+    overflow-x: auto;
+    flex: 1;
+  }
+  .jk { color: #7ee787; }
+  .jv { color: #a5d6ff; }
+  .jc { color: var(--muted); }
+  .js { color: #f2cc60; }
+
+  /* ── HTTP BADGE ──────────────────────────── */
+  .http-method {
+    display: inline-flex;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(255,166,87,0.2);
+    color: var(--orange);
+    margin-right: 5px;
+  }
+
+  /* ── SCROLLABLE WIDE TABLE ───────────────── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  .data-table th {
+    background: var(--surface);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 10px;
+    padding: 5px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 5px 10px;
+    border-bottom: 1px solid rgba(48,54,61,0.5);
+    vertical-align: top;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table code {
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+  }
+
+  /* ── FLOW STEP TYPES ─────────────────────── */
+  .step-type {
+    display: inline-flex;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .step-conv { background: rgba(121,192,255,0.15); color: var(--cyan); }
+  .step-free { background: rgba(188,140,255,0.15); color: var(--purple); }
+  .step-game { background: rgba(86,211,100,0.15); color: var(--green); }
+
+  /* ── MINI SECTION LABEL ──────────────────── */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  /* ── FOOTNOTE ────────────────────────────── */
+  .footnote {
+    max-width: 960px;
+    margin: 32px auto 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+  .footnote code {
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    color: var(--cyan);
+    font-size: 10px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Axiom — 자연어 입력 → LLM → NPC 감정·이벤트 데이터 파이프라인</h1>
+<p class="subtitle">플레이어 입력부터 런타임 NPC 상태 변화, 3D 이벤트 트리거, 영구 데이터 저장까지의 전체 데이터 흐름</p>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>입력 수집</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>요청 빌드</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>API / LLM</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>응답 파싱</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--pink)"></div>NPC 상태 갱신</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>플로우 오케스트레이션</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>영구 저장 / 텔레메트리</div>
+</div>
+
+<div class="pipeline">
+
+  <!-- ═══════════════════════════════════════════
+       PHASE 1 — PLAYER INPUT
+  ═══════════════════════════════════════════ -->
+  <div class="phase ph-input">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <div class="phase-title">플레이어 자연어 입력 수집</div>
+      <div class="phase-subtitle">FreeChatSceneController · NpcStatusCardView</div>
+    </div>
+    <div class="phase-body">
+      <div class="row">
+        <div class="node" style="flex:1.2">
+          <div class="node-title"><span style="color:var(--cyan)">▶</span> 유저 채팅 입력</div>
+          <div class="node-file">FreeChatSceneController.cs → OnClickSendButton()</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">이벤트</span><span class="prop-val">SendButton Click</span></div>
+            <div class="prop"><span class="prop-key">원시 텍스트</span><span class="prop-val green">userInput (string)</span></div>
+            <div class="prop"><span class="prop-key">턴 제한</span><span class="prop-val orange">maxTurns = 5</span></div>
+          </div>
+        </div>
+        <div class="harrow"><div class="hline"></div><div class="harrow-tip"></div></div>
+        <div class="node" style="flex:1.2">
+          <div class="node-title"><span style="color:var(--cyan)">👤</span> 세션 초기 상태</div>
+          <div class="node-file">NpcSessionStateManager.cs (Singleton · DontDestroyOnLoad)</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">초기 신뢰도</span><span class="prop-val green">initialTrust (0-100)</span></div>
+            <div class="prop"><span class="prop-key">초기 감정</span><span class="prop-val purple">initialEmotionLabel</span></div>
+            <div class="prop"><span class="prop-key">출처</span><span class="prop-val">NpcInitialDataSO.cs</span></div>
+          </div>
+        </div>
+        <div class="harrow"><div class="hline"></div><div class="harrow-tip"></div></div>
+        <div class="node" style="flex:1">
+          <div class="node-title"><span style="color:var(--cyan)">💬</span> 대화 히스토리</div>
+          <div class="node-file">FreeChatModels.cs → ChatTurnData</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">role</span><span class="prop-val">"user" | "assistant"</span></div>
+            <div class="prop"><span class="prop-key">content</span><span class="prop-val green">string</span></div>
+            <div class="prop"><span class="prop-key">createdAtIso</span><span class="prop-val">ISO 8601</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector">
+    <div class="connector-line"></div>
+    <div class="connector-arrow"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PHASE 2 — REQUEST BUILD
+  ═══════════════════════════════════════════ -->
+  <div class="phase ph-build">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <div class="phase-title">FreeChatRequest 빌드 — 시스템 프롬프트 + 컨텍스트 조립</div>
+      <div class="phase-subtitle">NpcPromptTableSO · FreeChatModels</div>
+    </div>
+    <div class="phase-body">
+      <div class="row">
+        <div class="json-block">
+<span class="jc">// FreeChatRequest (HTTP Body)</span>
+{
+  <span class="jk">"sessionId"</span>:          <span class="js">"&lt;Guid&gt;"</span>,
+  <span class="jk">"sceneId"</span>:           <span class="js">"Village_Test_scene_dial"</span>,
+  <span class="jk">"npcId"</span>:             <span class="js">"npc_01"</span>,
+  <span class="jk">"userInput"</span>:         <span class="js">"[플레이어 자연어 텍스트]"</span>,
+  <span class="jk">"systemPrompt"</span>:      <span class="js">"[NpcPromptRow.BuildSystemPrompt() 결과]"</span>,
+  <span class="jk">"currentTrust"</span>:      <span class="jv">45</span>,               <span class="jc">// NpcSessionStateManager 현재값</span>
+  <span class="jk">"currentEmotionLabel"</span>: <span class="js">"슬픔/무기력함, 체념"</span>,
+  <span class="jk">"baseEmotions"</span>:      <span class="jv">["기쁨","슬픔","분노","공포","혐오","놀람"]</span>,
+  <span class="jk">"turns"</span>:             <span class="jv">[{role, content, createdAtIso}, ...]</span>
+}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;flex:1;min-width:240px">
+          <div class="node">
+            <div class="node-title"><span style="color:var(--purple)">📜</span> 시스템 프롬프트 구성</div>
+            <div class="node-file">NpcPromptTableSO.cs → BuildSystemPrompt()</div>
+            <div class="node-props">
+              <div class="prop"><span class="prop-key">personaPrompt</span><span class="prop-val purple">NPC 성격·배경</span></div>
+              <div class="prop"><span class="prop-key">worldContext</span><span class="prop-val purple">세계관 설명</span></div>
+              <div class="prop"><span class="prop-key">responseStyle</span><span class="prop-val purple">응답 스타일 규칙</span></div>
+              <div class="prop"><span class="prop-key">questDescription</span><span class="prop-val purple">퀘스트 목표</span></div>
+              <div class="prop"><span class="prop-key">questCondition</span><span class="prop-val purple">성공 조건</span></div>
+            </div>
+          </div>
+          <div class="node" style="border-color: rgba(188,140,255,0.3)">
+            <div class="node-title"><span style="color:var(--purple)">⚙️</span> LLM 출력 제약 (프롬프트 내 규칙)</div>
+            <div class="node-props">
+              <div class="prop"><span class="prop-key">emotionLabel</span><span class="prop-val orange">baseEmotions 목록 중 1개</span></div>
+              <div class="prop"><span class="prop-key">subEmotions</span><span class="prop-val orange">정확히 2개, 쉼표 구분</span></div>
+              <div class="prop"><span class="prop-key">trustScore</span><span class="prop-val orange">절댓값 0-100 (델타 아님)</span></div>
+              <div class="prop"><span class="prop-key">dialogueAction</span><span class="prop-val orange">"continue" | "quit"</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector">
+    <div class="connector-line"></div>
+    <div class="connector-arrow"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PHASE 3 — BACKEND API / LLM
+  ═══════════════════════════════════════════ -->
+  <div class="phase ph-api">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <div class="phase-title">백엔드 API 통신 — HTTP POST → 상용 LLM</div>
+      <div class="phase-subtitle">BackendApiClient · FreeChatBackendConfig</div>
+    </div>
+    <div class="phase-body">
+      <div class="row">
+        <div class="node" style="flex:1.5">
+          <div class="node-title"><span style="color:var(--orange)">🌐</span> UnityWebRequest HTTP POST</div>
+          <div class="node-file">BackendApiClient.cs → PostFreeTurn() [Coroutine]</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">URL</span><span class="prop-val">localhost:5001/.../freeTurn</span></div>
+            <div class="prop"><span class="prop-key">Content-Type</span><span class="prop-val">application/json</span></div>
+            <div class="prop"><span class="prop-key">Timeout</span><span class="prop-val orange">25초</span></div>
+            <div class="prop"><span class="prop-key">직렬화</span><span class="prop-val">JsonUtility.ToJson()</span></div>
+          </div>
+        </div>
+        <div class="harrow"><div class="hline" style="width:32px"></div><div class="harrow-tip"></div></div>
+        <div class="node" style="flex:1.5;border-color:rgba(255,166,87,0.4)">
+          <div class="node-title"><span style="color:var(--orange)">☁️</span> Cloud Functions / Firebase Emulator</div>
+          <div class="node-file">FreeChatBackendConfig.cs</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">healthUrl</span><span class="prop-val">/health</span></div>
+            <div class="prop"><span class="prop-key">freeTurnUrl</span><span class="prop-val">/freeTurn</span></div>
+            <div class="prop"><span class="prop-key">logUiEventUrl</span><span class="prop-val">/logUiEvent</span></div>
+          </div>
+        </div>
+        <div class="harrow"><div class="hline" style="width:32px"></div><div class="harrow-tip"></div></div>
+        <div class="node" style="flex:1;border-color:rgba(255,166,87,0.6)">
+          <div class="node-title"><span style="color:var(--orange)">🤖</span> 상용 LLM API</div>
+          <div class="node-props">
+            <div class="prop" style="flex-direction:column;gap:3px">
+              <span class="badge" style="background:rgba(255,166,87,0.15);color:var(--orange);margin-bottom:4px">OpenAI / Anthropic</span>
+              <span class="prop-val" style="font-size:10px;color:var(--muted)">시스템 프롬프트 + 대화 히스토리 기반<br>구조화 출력 생성</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector">
+    <div class="connector-line"></div>
+    <div class="connector-arrow"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PHASE 4 — RESPONSE PARSING
+  ═══════════════════════════════════════════ -->
+  <div class="phase ph-parse">
+    <div class="phase-header">
+      <div class="phase-num">4</div>
+      <div class="phase-title">LLM 응답 역직렬화 — FreeChatResponse 파싱</div>
+      <div class="phase-subtitle">FreeChatModels · BackendApiClient</div>
+    </div>
+    <div class="phase-body">
+      <div class="row">
+        <div class="json-block">
+<span class="jc">// FreeChatResponse (HTTP Body)</span>
+{
+  <span class="jk">"replyText"</span>:          <span class="js">"[NPC 대사 텍스트]"</span>,
+  <span class="jk">"baseEmotionLabel"</span>:   <span class="js">"슬픔"</span>,          <span class="jc">// baseEmotions 목록 중 1개</span>
+  <span class="jk">"subEmotionLabels"</span>:   <span class="js">"무기력함, 체념"</span>,  <span class="jc">// 정확히 2개</span>
+  <span class="jk">"emotionLabel"</span>:       <span class="js">"슬픔/무기력함, 체념"</span>,
+  <span class="jk">"trustScore"</span>:         <span class="jv">52</span>,              <span class="jc">// 절댓값 0-100</span>
+  <span class="jk">"dialogueAction"</span>:     <span class="js">"continue"</span>,     <span class="jc">// or "quit"</span>
+  <span class="jk">"internalNote"</span>:       <span class="js">"[LLM 내부 판단 메모]"</span>
+}
+        </div>
+        <div class="node" style="flex:1;min-width:200px">
+          <div class="node-title"><span style="color:var(--green)">✓</span> 역직렬화 검증</div>
+          <div class="node-file">BackendApiClient.cs → Response Handler</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">HTTP 200</span><span class="prop-val green">onSuccess(response)</span></div>
+            <div class="prop"><span class="prop-key">Timeout/Error</span><span class="prop-val pink">onError(message)</span></div>
+            <div class="prop"><span class="prop-key">감정 검증</span><span class="prop-val orange">"중립"·"neutral" 거부</span></div>
+            <div class="prop"><span class="prop-key">파싱</span><span class="prop-val">JsonUtility.FromJson()</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector">
+    <div class="connector-line"></div>
+    <div class="connector-arrow"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PHASE 5 — NPC STATE UPDATE
+  ═══════════════════════════════════════════ -->
+  <div class="phase ph-npc">
+    <div class="phase-header">
+      <div class="phase-num">5</div>
+      <div class="phase-title">NPC 상태 갱신 — 감정·신뢰도·대사 UI 동기화</div>
+      <div class="phase-subtitle">NpcSessionStateManager · NpcStatusCardView · ChatBubbleView</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="section-label">런타임 상태 (세션 내 유지)</div>
+      <div class="row">
+        <div class="node" style="flex:1">
+          <div class="node-title"><span style="color:var(--pink)">💬</span> 대사 표시</div>
+          <div class="node-file">ChatBubbleView.cs</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">NPC 말풍선</span><span class="prop-val green">replyText</span></div>
+            <div class="prop"><span class="prop-key">유저 말풍선</span><span class="prop-val">userInput</span></div>
+            <div class="prop"><span class="prop-key">스크롤</span><span class="prop-val">ScrollRect 자동 하단</span></div>
+          </div>
+        </div>
+        <div class="node" style="flex:1">
+          <div class="node-title"><span style="color:var(--pink)">😮</span> 감정 UI 갱신</div>
+          <div class="node-file">NpcStatusCardView.cs</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">초상화</span><span class="prop-val purple">ApplyBaseEmotion()</span></div>
+            <div class="prop"><span class="prop-key">텍스트</span><span class="prop-val purple">ApplyEmotion()</span></div>
+            <div class="prop"><span class="prop-key">base</span><span class="prop-val">baseEmotionLabel</span></div>
+            <div class="prop"><span class="prop-key">sub</span><span class="prop-val">subEmotionLabels[0,1]</span></div>
+          </div>
+        </div>
+        <div class="node" style="flex:1">
+          <div class="node-title"><span style="color:var(--pink)">📊</span> 신뢰도 UI 갱신</div>
+          <div class="node-file">NpcStatusCardView.cs → ApplyTrust()</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">슬라이더</span><span class="prop-val green">trustScore (0-100)</span></div>
+            <div class="prop"><span class="prop-key">애니메이션</span><span class="prop-val">DOTween</span></div>
+          </div>
+        </div>
+        <div class="node" style="flex:1.3">
+          <div class="node-title"><span style="color:var(--pink)">🗄️</span> 세션 상태 영속 (싱글턴)</div>
+          <div class="node-file">NpcSessionStateManager.cs (DontDestroyOnLoad)</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">SetTrust()</span><span class="prop-val green">trustScore 갱신</span></div>
+            <div class="prop"><span class="prop-key">SetEmotion()</span><span class="prop-val purple">baseLabel + subLabels</span></div>
+            <div class="prop"><span class="prop-key">DS 동기화</span><span class="prop-val orange">Trust_npcId 변수</span></div>
+            <div class="prop"><span class="prop-key">DS 동기화</span><span class="prop-val orange">Emotion_npcId 변수</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inner-divider"></div>
+
+      <div class="section-label" style="margin-top:4px">Pixel Crushers Dialogue System 연동</div>
+      <div class="row">
+        <div class="node" style="border-color:rgba(255,123,114,0.4);flex:1">
+          <div class="node-title"><span style="color:var(--pink)">🔗</span> DialogueManager 변수 동기화</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">Variable</span><span class="prop-val orange">Trust_&lt;npcId&gt; = trustScore</span></div>
+            <div class="prop"><span class="prop-key">Variable</span><span class="prop-val purple">Emotion_&lt;npcId&gt; = baseLabel</span></div>
+            <div class="prop"><span class="prop-key">용도</span><span class="prop-val muted" style="color:var(--muted)">분기 대화·조건 판별에 사용</span></div>
+          </div>
+        </div>
+        <div class="node" style="flex:1">
+          <div class="node-title"><span style="color:var(--pink)">📋</span> DialogueStateStore</div>
+          <div class="node-file">DialogueStateStore.cs</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">userText</span><span class="prop-val">최신 플레이어 입력</span></div>
+            <div class="prop"><span class="prop-key">npcReply</span><span class="prop-val">최신 NPC 응답</span></div>
+            <div class="prop"><span class="prop-key">success</span><span class="prop-val green">bool (trust≥60)</span></div>
+            <div class="prop"><span class="prop-key">backendState</span><span class="prop-val">처리 상태 enum</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector">
+    <div class="connector-line"></div>
+    <div class="connector-arrow"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PHASE 5.5 — DIALOGUE ACTION BRANCH
+  ═══════════════════════════════════════════ -->
+  <div class="phase" style="border-color:rgba(227,179,65,0.3)">
+    <div class="phase-header" style="background:rgba(227,179,65,0.05)">
+      <div class="phase-num" style="background:rgba(227,179,65,0.2);color:var(--yellow)">⑤</div>
+      <div class="phase-title" style="color:var(--yellow)">dialogueAction 분기 판단</div>
+      <div class="phase-subtitle">FreeChatSceneController.RunConversationTurn()</div>
+    </div>
+    <div class="phase-body">
+      <div class="branch">
+        <div class="label-box">
+          <strong>dialogueAction</strong> = LLM이 결정한 대화 종료 여부
+        </div>
+        <div class="branch-split">
+          <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:6px">
+            <div class="branch-node" style="border-color:rgba(86,211,100,0.4)">
+              <div class="label" style="color:var(--green)">"continue"</div>
+              <div class="cond">대화 계속 (턴 &lt; maxTurns)</div>
+              <div class="result" style="color:var(--green)">▶ 다음 입력 대기</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:6px">
+            <div class="branch-node" style="border-color:rgba(255,166,87,0.4)">
+              <div class="label" style="color:var(--orange)">"quit" + trust ≥ 60</div>
+              <div class="cond">조건 달성</div>
+              <div class="result" style="color:var(--green)">✅ 퀘스트 성공 → 결과 패널</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:6px">
+            <div class="branch-node" style="border-color:rgba(255,123,114,0.4)">
+              <div class="label" style="color:var(--pink)">"quit" + trust &lt; 60</div>
+              <div class="cond">조건 미달</div>
+              <div class="result" style="color:var(--pink)">❌ 퀘스트 실패 → 결과 패널</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:6px">
+            <div class="branch-node" style="border-color:rgba(121,192,255,0.3)">
+              <div class="label" style="color:var(--cyan)">maxTurns 도달</div>
+              <div class="cond">강제 종료</div>
+              <div class="result" style="color:var(--orange)">⏱️ 신뢰도 기준으로 판정</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:4px">
+          결과는 <code style="color:var(--cyan)">FreeChatSystemsAdapter → FreeInputPhaseBridge → FlowOrchestrator</code> 로 전달
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector">
+    <div class="connector-line"></div>
+    <div class="connector-arrow"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PHASE 6 — FLOW ORCHESTRATION
+  ═══════════════════════════════════════════ -->
+  <div class="phase ph-flow">
+    <div class="phase-header">
+      <div class="phase-num">6</div>
+      <div class="phase-title">플로우 오케스트레이션 — 3D 씬 이벤트 트리거</div>
+      <div class="phase-subtitle">FlowOrchestrator · PhaseRegistry · FlowLocationTrigger · FlowBlackboard</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="section-label">플로우 어댑터 체인</div>
+      <div class="row" style="align-items:center">
+        <div class="node" style="flex:1;text-align:center">
+          <div class="node-title" style="justify-content:center"><span style="color:var(--yellow)">🔌</span> FreeChatSystemsAdapter</div>
+          <div class="node-file" style="text-align:center">FreeChatSystemsAdapter.cs</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">NotifyRequestSucceeded()</div>
+        </div>
+        <div class="harrow"><div class="hline" style="width:20px"></div><div class="harrow-tip"></div></div>
+        <div class="node" style="flex:1;text-align:center">
+          <div class="node-title" style="justify-content:center"><span style="color:var(--yellow)">🌉</span> FreeInputPhaseBridge</div>
+          <div class="node-file" style="text-align:center">FreeInputPhaseBridge.cs</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">SubmitFreeInputResult()</div>
+        </div>
+        <div class="harrow"><div class="hline" style="width:20px"></div><div class="harrow-tip"></div></div>
+        <div class="node" style="flex:1.5;text-align:center;border-color:rgba(227,179,65,0.5)">
+          <div class="node-title" style="justify-content:center"><span style="color:var(--yellow)">🎬</span> FlowOrchestrator</div>
+          <div class="node-file" style="text-align:center">FlowOrchestrator.cs</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">HandleFreeInputCompleted()</div>
+        </div>
+      </div>
+
+      <div class="inner-divider"></div>
+
+      <div class="section-label" style="margin-top:4px">Blackboard — 단계 간 데이터 전달</div>
+      <div class="row">
+        <div class="node" style="flex:1">
+          <div class="node-title"><span style="color:var(--yellow)">🗂️</span> FlowBlackboard</div>
+          <div class="node-file">FlowBlackboard.cs</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">LastFreeInputSuccess</span><span class="prop-val green">bool</span></div>
+            <div class="prop"><span class="prop-key">TrustDelta</span><span class="prop-val orange">int</span></div>
+            <div class="prop"><span class="prop-key">LastFreeInputUserText</span><span class="prop-val">string</span></div>
+            <div class="prop"><span class="prop-key">branchBoolKey</span><span class="prop-val purple">조건 분기 키</span></div>
+          </div>
+        </div>
+        <div class="node" style="flex:2">
+          <div class="node-title"><span style="color:var(--yellow)">📋</span> 다음 스텝 결정 로직</div>
+          <div class="node-file">FlowOrchestrator.cs → ResolveNextStepIndex()</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">useBooleanBranch</span><span class="prop-val orange">true → bool 키로 분기</span></div>
+            <div class="prop"><span class="prop-key">nextStepIdIfTrue</span><span class="prop-val green">Blackboard true일 때</span></div>
+            <div class="prop"><span class="prop-key">nextStepIdIfFalse</span><span class="prop-val pink">Blackboard false일 때</span></div>
+            <div class="prop"><span class="prop-key">nextStepIdOverride</span><span class="prop-val purple">명시적 점프</span></div>
+            <div class="prop"><span class="prop-key">(기본)</span><span class="prop-val">순차 다음 스텝</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inner-divider"></div>
+
+      <div class="section-label" style="margin-top:4px">스텝 유형 — 3D 씬 오브젝트 활성화</div>
+      <div class="row">
+        <div class="node" style="flex:1">
+          <span class="step-type step-conv">Conversation</span>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px">DialogueManager<br>.StartConversation()</div>
+          <div style="font-size:10px;color:var(--cyan);margin-top:4px">Pixel Crushers<br>대화 트리 실행</div>
+        </div>
+        <div class="node" style="flex:1">
+          <span class="step-type step-free">FreeInput</span>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px">targetRoot<br>활성화</div>
+          <div style="font-size:10px;color:var(--purple);margin-top:4px">FreeChatSceneController<br>입력 UI 활성</div>
+        </div>
+        <div class="node" style="flex:1">
+          <span class="step-type step-game">Gameplay</span>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px">맵/탐색<br>오브젝트 활성화</div>
+          <div style="font-size:10px;color:var(--green);margin-top:4px">FlowLocationTrigger<br>클릭 이벤트 감지</div>
+        </div>
+        <div class="node" style="flex:1.3">
+          <div class="node-title"><span style="color:var(--yellow)">📍</span> FlowLocationTrigger</div>
+          <div class="node-file">FlowLocationTrigger.cs (NPC·버튼·맵오브젝트)</div>
+          <div class="node-props">
+            <div class="prop"><span class="prop-key">Fire()</span><span class="prop-val">클릭 이벤트 발화</span></div>
+            <div class="prop"><span class="prop-key">activeForStepId</span><span class="prop-val orange">스텝 조건 체크</span></div>
+            <div class="prop"><span class="prop-key">JumpToStep()</span><span class="prop-val green">명시 스텝 이동</span></div>
+            <div class="prop"><span class="prop-key">AdvanceCurrent()</span><span class="prop-val">순차 진행</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector">
+    <div class="connector-line"></div>
+    <div class="connector-arrow"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PHASE 7 — PERSISTENCE & TELEMETRY
+  ═══════════════════════════════════════════ -->
+  <div class="phase ph-save">
+    <div class="phase-header">
+      <div class="phase-num">7</div>
+      <div class="phase-title">데이터 영속화 — 런타임 저장 + 서버 텔레메트리</div>
+      <div class="phase-subtitle">FlowProgressRuntimeService · BackendEventLogger</div>
+    </div>
+    <div class="phase-body">
+      <div class="row">
+        <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:220px">
+          <div class="section-label">런타임 진행 상태 (씬 전환 유지)</div>
+          <div class="node">
+            <div class="node-title"><span style="color:var(--teal)">💾</span> FlowProgressRuntimeService</div>
+            <div class="node-file">FlowProgressRuntimeService.cs</div>
+            <div class="node-props">
+              <div class="prop"><span class="prop-key">RecordStepEntered()</span><span class="prop-val green">현재 stepId 기록</span></div>
+              <div class="prop"><span class="prop-key">completedStepIds</span><span class="prop-val">완료 스텝 Set</span></div>
+              <div class="prop"><span class="prop-key">OnProgressChanged</span><span class="prop-val purple">이벤트 구독자 알림</span></div>
+              <div class="prop"><span class="prop-key">CreateSaveEntry()</span><span class="prop-val orange">세이브 데이터 생성</span></div>
+            </div>
+          </div>
+          <div class="node">
+            <div class="node-title"><span style="color:var(--teal)">🗃️</span> NpcSessionStateManager</div>
+            <div class="node-file">NpcSessionStateManager.cs (DontDestroyOnLoad)</div>
+            <div class="node-props">
+              <div class="prop"><span class="prop-key">저장 범위</span><span class="prop-val orange">씬 전환 후 유지</span></div>
+              <div class="prop"><span class="prop-key">trust, emotion</span><span class="prop-val green">NPC별 딕셔너리</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:220px">
+          <div class="section-label">서버 텔레메트리 이벤트 로그</div>
+          <div class="node" style="border-color:rgba(57,211,83,0.3)">
+            <div class="node-title"><span style="color:var(--teal)">📡</span> BackendEventLogger</div>
+            <div class="node-file">BackendEventLogger.cs → LogEvent()</div>
+            <div class="node-props">
+              <div class="prop"><span class="prop-key">sessionId</span><span class="prop-val">Guid (대화 단위)</span></div>
+              <div class="prop"><span class="prop-key">sceneId</span><span class="prop-val">현재 씬 이름</span></div>
+              <div class="prop"><span class="prop-key">npcId</span><span class="prop-val">NPC 식별자</span></div>
+              <div class="prop"><span class="prop-key">eventName</span><span class="prop-val orange">아래 이벤트 종류</span></div>
+              <div class="prop"><span class="prop-key">payload</span><span class="prop-val">JSON 임의 데이터</span></div>
+            </div>
+          </div>
+          <div class="node" style="border-color:rgba(57,211,83,0.2)">
+            <div class="node-title"><span style="color:var(--teal)">📝</span> 로깅 이벤트 종류</div>
+            <div class="node-props">
+              <div class="prop"><span class="prop-val teal" style="color:var(--teal)">phase_enabled</span><span style="color:var(--muted);font-size:10px;margin-left:6px">FreeInput 단계 진입</span></div>
+              <div class="prop"><span class="prop-val teal" style="color:var(--teal)">send_clicked</span><span style="color:var(--muted);font-size:10px;margin-left:6px">전송 버튼 클릭</span></div>
+              <div class="prop"><span class="prop-val teal" style="color:var(--teal)">message_submitted</span><span style="color:var(--muted);font-size:10px;margin-left:6px">요청 전송 완료</span></div>
+              <div class="prop"><span class="prop-val teal" style="color:var(--teal)">free_turn_completed</span><span style="color:var(--muted);font-size:10px;margin-left:6px">응답 수신 성공</span></div>
+              <div class="prop"><span class="prop-val pink" style="color:var(--pink)">free_turn_failed</span><span style="color:var(--muted);font-size:10px;margin-left:6px">응답 수신 실패</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:220px">
+          <div class="section-label">맵 위치 복원 (씬 로드 시)</div>
+          <div class="node" style="border-color:rgba(57,211,83,0.2)">
+            <div class="node-title"><span style="color:var(--teal)">🗺️</span> 맵 위치 복원 시스템</div>
+            <div class="node-props">
+              <div class="prop"><span class="prop-key">저장 시</span><span class="prop-val green">현재 맵 위치 직렬화</span></div>
+              <div class="prop"><span class="prop-key">복원 시</span><span class="prop-val orange">씬 로드 후 위치 적용</span></div>
+              <div class="prop"><span class="prop-key">통합</span><span class="prop-val">FlowProgressRuntimeService</span></div>
+            </div>
+          </div>
+          <div class="node" style="border-color:rgba(57,211,83,0.2)">
+            <div class="node-title"><span style="color:var(--teal)">🎯</span> 퀘스트 SO 연동</div>
+            <div class="node-props">
+              <div class="prop"><span class="prop-key">QuestSO</span><span class="prop-val">ScriptableObject 기반</span></div>
+              <div class="prop"><span class="prop-key">상태 갱신</span><span class="prop-val green">trust 기반 완료 판정</span></div>
+              <div class="prop"><span class="prop-key">NPC 연결</span><span class="prop-val">npcId 매핑</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FULL SUMMARY TABLE ─────────────────────────────── -->
+  <div style="width:100%;margin-top:24px">
+    <div class="section-label" style="text-align:center;margin-bottom:12px;font-size:12px">핵심 스크립트 맵</div>
+    <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface)">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>역할</th>
+            <th>스크립트</th>
+            <th>주요 책임</th>
+            <th>연결 대상</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge" style="background:rgba(121,192,255,0.15);color:var(--cyan)">입력</span></td>
+            <td><code>FreeChatSceneController.cs</code></td>
+            <td>자연어 입력 수집, 요청 조립, 응답 처리 총괄</td>
+            <td>BackendApiClient, NpcSessionStateManager, FlowOrchestrator</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:rgba(188,140,255,0.15);color:var(--purple)">프롬프트</span></td>
+            <td><code>NpcPromptTableSO.cs</code></td>
+            <td>NPC별 시스템 프롬프트 + LLM 제약 빌드</td>
+            <td>FreeChatSceneController</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:rgba(255,166,87,0.15);color:var(--orange)">API</span></td>
+            <td><code>BackendApiClient.cs</code></td>
+            <td>HTTP POST (UnityWebRequest), 25초 타임아웃</td>
+            <td>FreeChatBackendConfig, Cloud Functions</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:rgba(255,166,87,0.15);color:var(--orange)">모델</span></td>
+            <td><code>FreeChatModels.cs</code></td>
+            <td>FreeChatRequest / FreeChatResponse / ChatTurnData 정의</td>
+            <td>BackendApiClient, FreeChatSceneController</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:rgba(255,123,114,0.15);color:var(--pink)">NPC 상태</span></td>
+            <td><code>NpcSessionStateManager.cs</code></td>
+            <td>신뢰도·감정 런타임 저장, DS 변수 동기화</td>
+            <td>NpcStatusCardView, DialogueManager</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:rgba(255,123,114,0.15);color:var(--pink)">NPC UI</span></td>
+            <td><code>NpcStatusCardView.cs</code></td>
+            <td>초상화 교체, 감정 텍스트, 신뢰도 슬라이더</td>
+            <td>NpcSessionStateManager</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:rgba(227,179,65,0.15);color:var(--yellow)">플로우</span></td>
+            <td><code>FlowOrchestrator.cs</code></td>
+            <td>단계 전환, 조건 분기, 3D 씬 오브젝트 활성/비활성</td>
+            <td>PhaseRegistry, FlowBlackboard, DialogueManager</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:rgba(227,179,65,0.15);color:var(--yellow)">트리거</span></td>
+            <td><code>FlowLocationTrigger.cs</code></td>
+            <td>NPC/버튼 클릭 → 스텝 조건부 이동</td>
+            <td>FlowOrchestrator</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:rgba(227,179,65,0.15);color:var(--yellow)">블랙보드</span></td>
+            <td><code>FlowBlackboard.cs</code></td>
+            <td>단계 간 bool/int/string 데이터 전달</td>
+            <td>FlowOrchestrator, FreeInputPhaseBridge</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:rgba(57,211,83,0.15);color:var(--teal)">진행 저장</span></td>
+            <td><code>FlowProgressRuntimeService.cs</code></td>
+            <td>완료 스텝 기록, 세이브 엔트리 생성</td>
+            <td>FlowOrchestrator, SaveSystem</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:rgba(57,211,83,0.15);color:var(--teal)">텔레메트리</span></td>
+            <td><code>BackendEventLogger.cs</code></td>
+            <td>UI 이벤트 서버 로깅 (sessionId 추적)</td>
+            <td>BackendApiClient, Cloud Functions</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="footnote">
+  스크립트 경로: <code>Assets/JH_Game/Scripts/</code> · FreeChat/ · DialogueFlow/ · DialogueMaking/<br>
+  참조 씬: <code>Village_Test_scene_Dial</code> · <code>Village_Test_scene_Dial2</code> · <code>ManagerScene</code><br>
+  생성일: 2026-04-25 | Axiom Unity URP 프로젝트
+</div>
+
+</body>
+</html>

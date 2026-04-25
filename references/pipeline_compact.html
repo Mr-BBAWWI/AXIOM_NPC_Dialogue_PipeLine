@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Axiom Pipeline</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0d1117;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 28px 32px;
+  }
+
+  h1 {
+    color: #e6edf3;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+  .sub {
+    font-size: 11px;
+    color: #484f58;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  /* ── MAIN GRID ─────── */
+  .diagram {
+    display: grid;
+    grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1fr 28px 1fr;
+    grid-template-rows: auto 24px auto;
+    gap: 0;
+    align-items: center;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  /* ── COLUMN ─────────── */
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* ── ARROW ──────────── */
+  .arr {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .arr svg { flex-shrink: 0; }
+
+  /* ── BLOCK ──────────── */
+  .blk {
+    border-radius: 8px;
+    border: 1px solid;
+    padding: 9px 11px;
+    position: relative;
+  }
+  .blk-title {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .blk-file {
+    font-size: 9px;
+    font-family: 'Cascadia Code', monospace;
+    margin-bottom: 5px;
+    opacity: 0.6;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .tag {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  /* ── PHASE LABEL ─────── */
+  .phase-lbl {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    text-align: center;
+    padding: 3px 0 6px;
+  }
+
+  /* ── COLORS ─────────── */
+  /* cyan  */ .c1 { border-color: #1f4e6e; background: #0d1f2d; }
+  .c1 .blk-title { color: #79c0ff; }
+  .c1 .tag { background: rgba(121,192,255,0.15); color: #79c0ff; }
+  .ph1 { color: #79c0ff; }
+
+  /* purple */ .c2 { border-color: #3b2d5e; background: #150d2a; }
+  .c2 .blk-title { color: #bc8cff; }
+  .c2 .tag { background: rgba(188,140,255,0.15); color: #bc8cff; }
+  .ph2 { color: #bc8cff; }
+
+  /* orange */ .c3 { border-color: #5e3b11; background: #221205; }
+  .c3 .blk-title { color: #ffa657; }
+  .c3 .tag { background: rgba(255,166,87,0.15); color: #ffa657; }
+  .ph3 { color: #ffa657; }
+
+  /* green */ .c4 { border-color: #1a4a29; background: #0a1e10; }
+  .c4 .blk-title { color: #56d364; }
+  .c4 .tag { background: rgba(86,211,100,0.15); color: #56d364; }
+  .ph4 { color: #56d364; }
+
+  /* pink */ .c5 { border-color: #5e1f1d; background: #220b0a; }
+  .c5 .blk-title { color: #ff7b72; }
+  .c5 .tag { background: rgba(255,123,114,0.15); color: #ff7b72; }
+  .ph5 { color: #ff7b72; }
+
+  /* yellow */ .c6 { border-color: #5e4a10; background: #1e1600; }
+  .c6 .blk-title { color: #e3b341; }
+  .c6 .tag { background: rgba(227,179,65,0.15); color: #e3b341; }
+  .ph6 { color: #e3b341; }
+
+  /* teal */ .c7 { border-color: #0f3a22; background: #04150c; }
+  .c7 .blk-title { color: #39d353; }
+  .c7 .tag { background: rgba(57,211,83,0.15); color: #39d353; }
+  .ph7 { color: #39d353; }
+
+  /* ── DIVIDER BLOCK ─── */
+  .div-blk {
+    border-color: #21262d;
+    background: #161b22;
+  }
+  .div-blk .blk-title { color: #8b949e; font-weight: 500; }
+  .div-blk .tag { background: rgba(139,148,158,0.12); color: #8b949e; }
+
+  /* ── BRANCH ROW ──────── */
+  .branch-row {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin-top: 12px;
+    position: relative;
+  }
+
+  .branch-arr {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 12px;
+    flex-shrink: 0;
+    width: 28px;
+    gap: 4px;
+  }
+  .branch-arr .vline {
+    width: 2px;
+    height: 22px;
+    background: #30363d;
+  }
+  .branch-arr .vtip {
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid #484f58;
+  }
+
+  .branch-outcomes {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .outcome {
+    flex: 1;
+    border-radius: 8px;
+    border: 1px solid;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .outcome-icon { font-size: 18px; margin-bottom: 4px; }
+  .outcome-label { font-size: 10px; font-weight: 700; margin-bottom: 2px; }
+  .outcome-cond { font-size: 9px; opacity: 0.6; }
+
+  .out-success { border-color: #1a4a29; background: #0a1e10; }
+  .out-success .outcome-label { color: #56d364; }
+  .out-fail    { border-color: #5e1f1d; background: #220b0a; }
+  .out-fail    .outcome-label { color: #ff7b72; }
+  .out-cont    { border-color: #1f4e6e; background: #0d1f2d; }
+  .out-cont    .outcome-label { color: #79c0ff; }
+
+  /* ── BOTTOM ROW ──────── */
+  .bottom-row {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    align-items: stretch;
+  }
+  .bottom-block {
+    flex: 1;
+    border-radius: 8px;
+    border: 1px solid;
+    padding: 9px 11px;
+  }
+  .bottom-block .blk-title {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .bottom-block .tag-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+  .bottom-block .tag { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 3px; }
+
+  .b-c6 { border-color: #5e4a10; background: #1e1600; }
+  .b-c6 .blk-title { color: #e3b341; }
+  .b-c6 .tag { background: rgba(227,179,65,0.15); color: #e3b341; }
+
+  .b-c7 { border-color: #0f3a22; background: #04150c; }
+  .b-c7 .blk-title { color: #39d353; }
+  .b-c7 .tag { background: rgba(57,211,83,0.15); color: #39d353; }
+
+  .b-c5 { border-color: #5e1f1d; background: #220b0a; }
+  .b-c5 .blk-title { color: #ff7b72; }
+  .b-c5 .tag { background: rgba(255,123,114,0.15); color: #ff7b72; }
+
+  .b-c3 { border-color: #5e3b11; background: #221205; }
+  .b-c3 .blk-title { color: #ffa657; }
+  .b-c3 .tag { background: rgba(255,166,87,0.15); color: #ffa657; }
+
+  /* ── SECTION SEPARATOR ─── */
+  .sep {
+    grid-column: 1 / -1;
+    height: 1px;
+    background: #21262d;
+    margin: 14px 0 10px;
+  }
+  .sep-label {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #484f58;
+    margin-bottom: 10px;
+  }
+
+  /* ── FOOTER ──────────── */
+  .footer {
+    margin-top: 18px;
+    font-size: 9px;
+    color: #484f58;
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Axiom — 자연어 입력 → LLM → NPC 감정 상태 변화 · 3D 이벤트 트리거</h1>
+<p class="sub">Assets/JH_Game/Scripts · Village_Test_scene_Dial</p>
+
+<div style="width:100%;max-width:1100px">
+
+  <!-- ── TOP 5-COLUMN FLOW ─────────────────────────────── -->
+  <div class="diagram">
+
+    <!-- ① INPUT -->
+    <div class="col">
+      <div class="phase-lbl ph1">① 입력 수집</div>
+      <div class="blk c1">
+        <div class="blk-title">💬 자연어 입력</div>
+        <div class="blk-file">FreeChatSceneController</div>
+        <div class="tag-row">
+          <span class="tag">userInput</span>
+          <span class="tag">sessionId</span>
+          <span class="tag">turns[ ]</span>
+        </div>
+      </div>
+      <div class="blk c1">
+        <div class="blk-title">👤 세션 초기값</div>
+        <div class="blk-file">NpcSessionStateManager</div>
+        <div class="tag-row">
+          <span class="tag">initialTrust</span>
+          <span class="tag">initialEmotion</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="arr"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10 H15 M11 6 L15 10 L11 14" stroke="#388bfd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <!-- ② BUILD -->
+    <div class="col">
+      <div class="phase-lbl ph2">② 요청 빌드</div>
+      <div class="blk c2">
+        <div class="blk-title">📜 시스템 프롬프트</div>
+        <div class="blk-file">NpcPromptTableSO</div>
+        <div class="tag-row">
+          <span class="tag">persona</span>
+          <span class="tag">worldCtx</span>
+          <span class="tag">questCond</span>
+        </div>
+      </div>
+      <div class="blk c2">
+        <div class="blk-title">📦 FreeChatRequest</div>
+        <div class="blk-file">FreeChatModels</div>
+        <div class="tag-row">
+          <span class="tag">currentTrust</span>
+          <span class="tag">emotionLabel</span>
+          <span class="tag">baseEmotions[ ]</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="arr"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10 H15 M11 6 L15 10 L11 14" stroke="#388bfd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <!-- ③ API -->
+    <div class="col">
+      <div class="phase-lbl ph3">③ API 통신</div>
+      <div class="blk c3">
+        <div class="blk-title">🌐 HTTP POST</div>
+        <div class="blk-file">BackendApiClient</div>
+        <div class="tag-row">
+          <span class="tag">UnityWebRequest</span>
+          <span class="tag">timeout 25s</span>
+        </div>
+      </div>
+      <div class="blk c3">
+        <div class="blk-title">🤖 상용 LLM</div>
+        <div class="blk-file">Cloud Functions → OpenAI/Anthropic</div>
+        <div class="tag-row">
+          <span class="tag">structuredOutput</span>
+          <span class="tag">multiTurn</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="arr"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10 H15 M11 6 L15 10 L11 14" stroke="#388bfd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <!-- ④ PARSE -->
+    <div class="col">
+      <div class="phase-lbl ph4">④ 응답 파싱</div>
+      <div class="blk c4">
+        <div class="blk-title">✓ FreeChatResponse</div>
+        <div class="blk-file">FreeChatModels</div>
+        <div class="tag-row">
+          <span class="tag">replyText</span>
+          <span class="tag">baseEmotionLabel</span>
+          <span class="tag">subEmotionLabels[2]</span>
+          <span class="tag">trustScore 0-100</span>
+          <span class="tag">dialogueAction</span>
+        </div>
+      </div>
+      <div class="blk div-blk">
+        <div class="blk-title">⚠ 검증</div>
+        <div class="tag-row">
+          <span class="tag">"중립" 거부</span>
+          <span class="tag">HTTP err 처리</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="arr"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10 H15 M11 6 L15 10 L11 14" stroke="#388bfd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <!-- ⑤ NPC STATE -->
+    <div class="col">
+      <div class="phase-lbl ph5">⑤ NPC 상태 갱신</div>
+      <div class="blk c5">
+        <div class="blk-title">😮 감정 + 초상화</div>
+        <div class="blk-file">NpcStatusCardView</div>
+        <div class="tag-row">
+          <span class="tag">ApplyBaseEmotion()</span>
+          <span class="tag">portrait 교체</span>
+        </div>
+      </div>
+      <div class="blk c5">
+        <div class="blk-title">📊 신뢰도 슬라이더</div>
+        <div class="blk-file">NpcStatusCardView · NpcSessionStateManager</div>
+        <div class="tag-row">
+          <span class="tag">ApplyTrust()</span>
+          <span class="tag">SetTrust()</span>
+          <span class="tag">DS Var 동기화</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /diagram -->
+
+  <!-- ── BRANCH ─────────────────────────────────────────── -->
+  <div style="display:flex;align-items:flex-start;gap:0;margin-top:10px;width:100%;max-width:1100px">
+
+    <!-- indent to center under ⑤ -->
+    <div style="flex:4.25"></div>
+
+    <div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:4px">
+      <div style="width:2px;height:18px;background:#30363d"></div>
+      <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #484f58"></div>
+    </div>
+
+    <div style="flex:1;min-width:0;padding-left:8px">
+      <div style="font-size:9px;color:#484f58;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;font-weight:700">dialogueAction 분기</div>
+      <div style="display:flex;gap:5px">
+        <div class="outcome out-cont" style="flex:1">
+          <div class="outcome-icon">↩</div>
+          <div class="outcome-label">continue</div>
+          <div class="outcome-cond">턴 &lt; maxTurns(5)</div>
+        </div>
+        <div class="outcome out-success" style="flex:1">
+          <div class="outcome-icon">✅</div>
+          <div class="outcome-label">quit · trust ≥ 60</div>
+          <div class="outcome-cond">퀘스트 성공</div>
+        </div>
+        <div class="outcome out-fail" style="flex:1">
+          <div class="outcome-icon">❌</div>
+          <div class="outcome-label">quit · trust &lt; 60</div>
+          <div class="outcome-cond">퀘스트 실패</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── BOTTOM ROW ─────────────────────────────────────── -->
+  <div style="margin-top:8px">
+    <div style="font-size:9px;color:#484f58;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;font-weight:700;text-align:center">결과 전파 · 플로우 오케스트레이션 · 영속화</div>
+    <div style="display:flex;gap:6px;align-items:stretch">
+
+      <!-- FreeChatSystemsAdapter → FreeInputPhaseBridge -->
+      <div class="bottom-block b-c5" style="flex:1.1">
+        <div class="blk-title">🔌 어댑터 브리지</div>
+        <div style="font-size:9px;font-family:'Cascadia Code',monospace;opacity:0.55;margin-bottom:5px">FreeChatSystemsAdapter → FreeInputPhaseBridge</div>
+        <div class="tag-row">
+          <span class="tag">NotifySucceeded()</span>
+          <span class="tag">SubmitResult()</span>
+          <span class="tag">DialogueStateStore</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;padding:0 4px"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9 H13 M10 5 L14 9 L10 13" stroke="#484f58" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <!-- FlowOrchestrator -->
+      <div class="bottom-block b-c6" style="flex:1.4">
+        <div class="blk-title">🎬 FlowOrchestrator</div>
+        <div style="font-size:9px;font-family:'Cascadia Code',monospace;opacity:0.55;margin-bottom:5px">FlowOrchestrator · PhaseRegistry · FlowBlackboard</div>
+        <div class="tag-row">
+          <span class="tag">HandleFreeInputCompleted()</span>
+          <span class="tag">ResolveNextStep()</span>
+          <span class="tag">bool 분기</span>
+          <span class="tag">explicit jump</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;padding:0 4px"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9 H13 M10 5 L14 9 L10 13" stroke="#484f58" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <!-- Step Types -->
+      <div class="bottom-block b-c6" style="flex:1.3">
+        <div class="blk-title">⚙ 스텝 유형 활성화</div>
+        <div style="font-size:9px;font-family:'Cascadia Code',monospace;opacity:0.55;margin-bottom:5px">FlowStepData · targetRoot</div>
+        <div class="tag-row">
+          <span class="tag" style="background:rgba(121,192,255,0.15);color:#79c0ff">Conversation</span>
+          <span class="tag" style="background:rgba(188,140,255,0.15);color:#bc8cff">FreeInput</span>
+          <span class="tag" style="background:rgba(86,211,100,0.15);color:#56d364">Gameplay</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;padding:0 4px"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9 H13 M10 5 L14 9 L10 13" stroke="#484f58" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <!-- LocationTrigger -->
+      <div class="bottom-block b-c6" style="flex:1.1">
+        <div class="blk-title">📍 FlowLocationTrigger</div>
+        <div style="font-size:9px;font-family:'Cascadia Code',monospace;opacity:0.55;margin-bottom:5px">NPC · 버튼 · 맵 오브젝트</div>
+        <div class="tag-row">
+          <span class="tag">Fire()</span>
+          <span class="tag">activeForStepId</span>
+          <span class="tag">JumpToStep()</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;padding:0 4px"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9 H13 M10 5 L14 9 L10 13" stroke="#484f58" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <!-- Persistence -->
+      <div class="bottom-block b-c7" style="flex:1.1">
+        <div class="blk-title">💾 진행 저장</div>
+        <div style="font-size:9px;font-family:'Cascadia Code',monospace;opacity:0.55;margin-bottom:5px">FlowProgressRuntimeService</div>
+        <div class="tag-row">
+          <span class="tag">completedStepIds</span>
+          <span class="tag">맵 위치 복원</span>
+          <span class="tag">SaveEntry</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;padding:0 4px"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9 H13 M10 5 L14 9 L10 13" stroke="#484f58" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <!-- Telemetry -->
+      <div class="bottom-block b-c7" style="flex:1">
+        <div class="blk-title">📡 텔레메트리</div>
+        <div style="font-size:9px;font-family:'Cascadia Code',monospace;opacity:0.55;margin-bottom:5px">BackendEventLogger</div>
+        <div class="tag-row">
+          <span class="tag">sessionId</span>
+          <span class="tag">logUiEvent</span>
+          <span class="tag">5 event types</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<div class="footer">
+  JH_Game/Scripts · FreeChat / DialogueFlow / DialogueMaking &nbsp;|&nbsp; Village_Test_scene_Dial · ManagerScene &nbsp;|&nbsp; 2026-04-25
+</div>
+
+</body>
+</html>

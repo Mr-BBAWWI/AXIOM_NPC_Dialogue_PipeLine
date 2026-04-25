@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" role="img" aria-labelledby="title desc">
+<title id="title">Axiom AI NPC Data Pipeline Infographic</title>
+<desc id="desc">플레이어 자연어 입력이 AI를 거쳐 NPC 감정 데이터 변화와 3D 이벤트 트리거로 이어지는 전체 데이터 파이프라인</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#08111f"/><stop offset="45%" stop-color="#101623"/><stop offset="100%" stop-color="#071a13"/>
+  </linearGradient>
+  <linearGradient id="heroLine" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#79c0ff"/><stop offset="28%" stop-color="#bc8cff"/><stop offset="60%" stop-color="#ffa657"/><stop offset="100%" stop-color="#56d364"/>
+  </linearGradient>
+  <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6aa7ff"/></marker>
+  <marker id="arrowMuted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b8492"/></marker>
+  <style>
+    .font { font-family:'Noto Sans CJK KR','Noto Sans KR','Apple SD Gothic Neo','Segoe UI',sans-serif; }
+    .mono { font-family:'Cascadia Code','Consolas','Noto Sans Mono CJK KR',monospace; }
+    .title { font-size:50px;font-weight:900;fill:#f0f6fc;letter-spacing:-0.8px; }
+    .subtitle { font-size:25px;fill:#a8b3c1; }
+    .card-title { font-size:28px;font-weight:900;fill:#e6edf3; }
+    .body { font-size:21px;fill:#d8dee9; }
+    .small { font-size:18px;fill:#9aa4b2; }
+    .badge { font-size:17px;font-weight:800; }
+    .num { font-size:23px;font-weight:900;fill:#07101f; }
+  </style>
+</defs>
+<rect width="1800" height="1200" fill="url(#bg)"/>
+<circle cx="135" cy="95" r="120" fill="#79c0ff" opacity="0.08"/>
+<circle cx="1580" cy="1050" r="175" fill="#56d364" opacity="0.075"/>
+<circle cx="1500" cy="180" r="115" fill="#bc8cff" opacity="0.07"/>
+
+<g class="font">
+ <text x="85" y="86" class="title">Axiom AI NPC 데이터 파이프라인</text>
+ <text x="88" y="132" class="subtitle">플레이어의 자연어 한 문장이 NPC 감정 변화, 신뢰도 판정, 3D 씬 이벤트로 이어지는 전체 흐름</text>
+ <rect x="85" y="168" width="1630" height="5" rx="2.5" fill="url(#heroLine)" opacity="0.96"/>
+</g>
+<g class="font"><rect x="88" y="242" width="310" height="260" rx="26" fill="#000" opacity="0.22"/>
+<rect x="80" y="230" width="310" height="260" rx="26" fill="#11283f" stroke="#1e5276" stroke-width="2.5"/>
+<rect x="80" y="230" width="310" height="78" rx="26" fill="#79c0ff" opacity="0.13"/>
+<circle cx="123" cy="269" r="23" fill="#79c0ff"/>
+<text x="123" y="277" class="font num" text-anchor="middle">1</text>
+<text x="156" y="278" class="font card-title" fill="#79c0ff">입력 수집</text>
+<text x="108" y="346.0" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">플레이어가 NPC에게</text>
+<text x="108" y="375.8" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">자연어 문장을 입력</text>
+<text x="108" y="405.6" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">세션 상태와 함께 저장</text>
+<rect x="108" y="416" width="120" height="32" rx="16" fill="#79c0ff" opacity="0.14"/><text x="168.0" y="438" class="font badge" fill="#79c0ff" text-anchor="middle">userInput</text>
+<rect x="238" y="416" width="100" height="32" rx="16" fill="#79c0ff" opacity="0.14"/><text x="288.0" y="438" class="font badge" fill="#79c0ff" text-anchor="middle">turns[]</text>
+<rect x="108" y="454" width="120" height="32" rx="16" fill="#79c0ff" opacity="0.14"/><text x="168.0" y="476" class="font badge" fill="#79c0ff" text-anchor="middle">sessionId</text></g>
+<path d="M 398 360 L 405 360" fill="none" stroke="#6aa7ff" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
+<g class="font"><rect x="423" y="242" width="310" height="260" rx="26" fill="#000" opacity="0.22"/>
+<rect x="415" y="230" width="310" height="260" rx="26" fill="#21133f" stroke="#4a3677" stroke-width="2.5"/>
+<rect x="415" y="230" width="310" height="78" rx="26" fill="#bc8cff" opacity="0.13"/>
+<circle cx="458" cy="269" r="23" fill="#bc8cff"/>
+<text x="458" y="277" class="font num" text-anchor="middle">2</text>
+<text x="491" y="278" class="font card-title" fill="#bc8cff">요청 빌드</text>
+<text x="443" y="346.0" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">NPC 성격·세계관·퀘스트</text>
+<text x="443" y="375.8" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">현재 감정과 신뢰도를</text>
+<text x="443" y="405.6" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">FreeChatRequest로 조립</text>
+<rect x="443" y="416" width="90" height="32" rx="16" fill="#bc8cff" opacity="0.14"/><text x="488.0" y="438" class="font badge" fill="#bc8cff" text-anchor="middle">Prompt</text>
+<rect x="543" y="416" width="80" height="32" rx="16" fill="#bc8cff" opacity="0.14"/><text x="583.0" y="438" class="font badge" fill="#bc8cff" text-anchor="middle">Trust</text>
+<rect x="443" y="454" width="100" height="32" rx="16" fill="#bc8cff" opacity="0.14"/><text x="493.0" y="476" class="font badge" fill="#bc8cff" text-anchor="middle">Emotion</text></g>
+<path d="M 733 360 L 740 360" fill="none" stroke="#6aa7ff" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
+<g class="font"><rect x="758" y="242" width="310" height="260" rx="26" fill="#000" opacity="0.22"/>
+<rect x="750" y="230" width="310" height="260" rx="26" fill="#321b08" stroke="#704611" stroke-width="2.5"/>
+<rect x="750" y="230" width="310" height="78" rx="26" fill="#ffa657" opacity="0.13"/>
+<circle cx="793" cy="269" r="23" fill="#ffa657"/>
+<text x="793" y="277" class="font num" text-anchor="middle">3</text>
+<text x="826" y="278" class="font card-title" fill="#ffa657">AI 처리</text>
+<text x="778" y="346.0" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">백엔드가 LLM에게</text>
+<text x="778" y="375.8" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">대사와 감정 판단을</text>
+<text x="778" y="405.6" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">구조화 JSON으로 요청</text>
+<rect x="778" y="416" width="120" height="32" rx="16" fill="#ffa657" opacity="0.14"/><text x="838.0" y="438" class="font badge" fill="#ffa657" text-anchor="middle">HTTP POST</text>
+<rect x="908" y="416" width="60" height="32" rx="16" fill="#ffa657" opacity="0.14"/><text x="938.0" y="438" class="font badge" fill="#ffa657" text-anchor="middle">LLM</text>
+<rect x="778" y="454" width="70" height="32" rx="16" fill="#ffa657" opacity="0.14"/><text x="813.0" y="476" class="font badge" fill="#ffa657" text-anchor="middle">JSON</text></g>
+<path d="M 1068 360 L 1075 360" fill="none" stroke="#6aa7ff" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
+<g class="font"><rect x="1093" y="242" width="310" height="260" rx="26" fill="#000" opacity="0.22"/>
+<rect x="1085" y="230" width="310" height="260" rx="26" fill="#0d2917" stroke="#275a37" stroke-width="2.5"/>
+<rect x="1085" y="230" width="310" height="78" rx="26" fill="#56d364" opacity="0.13"/>
+<circle cx="1128" cy="269" r="23" fill="#56d364"/>
+<text x="1128" y="277" class="font num" text-anchor="middle">4</text>
+<text x="1161" y="278" class="font card-title" fill="#56d364">응답 파싱</text>
+<text x="1113" y="346.0" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">NPC 대사·기본 감정·</text>
+<text x="1113" y="375.8" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">세부 감정 2개·신뢰도·</text>
+<text x="1113" y="405.6" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">continue/quit 검증</text>
+<rect x="1113" y="416" width="120" height="32" rx="16" fill="#56d364" opacity="0.14"/><text x="1173.0" y="438" class="font badge" fill="#56d364" text-anchor="middle">replyText</text>
+<rect x="1113" y="454" width="130" height="32" rx="16" fill="#56d364" opacity="0.14"/><text x="1178.0" y="476" class="font badge" fill="#56d364" text-anchor="middle">trustScore</text>
+<rect x="1253" y="454" width="90" height="32" rx="16" fill="#56d364" opacity="0.14"/><text x="1298.0" y="476" class="font badge" fill="#56d364" text-anchor="middle">action</text></g>
+<path d="M 1403 360 L 1410 360" fill="none" stroke="#6aa7ff" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
+<g class="font"><rect x="1428" y="242" width="310" height="260" rx="26" fill="#000" opacity="0.22"/>
+<rect x="1420" y="230" width="310" height="260" rx="26" fill="#331312" stroke="#702c2a" stroke-width="2.5"/>
+<rect x="1420" y="230" width="310" height="78" rx="26" fill="#ff7b72" opacity="0.13"/>
+<circle cx="1463" cy="269" r="23" fill="#ff7b72"/>
+<text x="1463" y="277" class="font num" text-anchor="middle">5</text>
+<text x="1496" y="278" class="font card-title" fill="#ff7b72">NPC 변화</text>
+<text x="1448" y="346.0" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">초상화·감정 텍스트·</text>
+<text x="1448" y="375.8" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">신뢰도 슬라이더와</text>
+<text x="1448" y="405.6" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">DS 변수를 즉시 동기화</text>
+<rect x="1448" y="416" width="110" height="32" rx="16" fill="#ff7b72" opacity="0.14"/><text x="1503.0" y="438" class="font badge" fill="#ff7b72" text-anchor="middle">portrait</text>
+<rect x="1568" y="416" width="90" height="32" rx="16" fill="#ff7b72" opacity="0.14"/><text x="1613.0" y="438" class="font badge" fill="#ff7b72" text-anchor="middle">slider</text>
+<rect x="1448" y="454" width="100" height="32" rx="16" fill="#ff7b72" opacity="0.14"/><text x="1498.0" y="476" class="font badge" fill="#ff7b72" text-anchor="middle">DS vars</text></g>
+<g class="font">
+ <rect x="120" y="525" width="1560" height="70" rx="35" fill="#0d1117" stroke="#30363d" stroke-width="2.2" opacity="0.98"/>
+ <text x="160" y="570" font-size="22" font-weight="900" fill="#79c0ff">DATA</text>
+ <text x="250" y="570" font-size="22" fill="#d8dee9">userInput + turns + currentTrust + emotion</text>
+ <text x="715" y="570" font-size="22" fill="#7b8492">→</text>
+ <text x="755" y="570" font-size="22" fill="#d8dee9">FreeChatRequest</text>
+ <text x="980" y="570" font-size="22" fill="#7b8492">→</text>
+ <text x="1020" y="570" font-size="22" fill="#d8dee9">FreeChatResponse</text>
+ <text x="1282" y="570" font-size="22" fill="#7b8492">→</text>
+ <text x="1322" y="570" font-size="22" fill="#d8dee9">NPC State + Flow Result</text>
+</g>
+<g class="font">
+ <rect x="338" y="647" width="1140" height="150" rx="26" fill="#000" opacity="0.22"/>
+ <rect x="330" y="635" width="1140" height="150" rx="26" fill="#151b24" stroke="#3a404b" stroke-width="2.4"/>
+ <text x="364" y="681" font-size="28" font-weight="900" fill="#e3b341">dialogueAction 분기 판단</text>
+ <text x="364" y="717" font-size="20" fill="#c9d1d9">AI가 “대화를 계속할지 / 종료할지”를 알려주고, 종료 시 신뢰도 점수로 퀘스트 성공 여부를 결정합니다.</text>
+</g>
+<g class="font"><rect x="364" y="737" width="250" height="36" rx="18" fill="#79c0ff" opacity="0.13"/><text x="489" y="761" font-size="17" font-weight="900" fill="#79c0ff" text-anchor="middle">continue → 다음 입력 대기</text></g>
+<g class="font"><rect x="634" y="737" width="250" height="36" rx="18" fill="#56d364" opacity="0.13"/><text x="759" y="761" font-size="17" font-weight="900" fill="#56d364" text-anchor="middle">quit + trust ≥ 60 → 퀘스트 성공</text></g>
+<g class="font"><rect x="904" y="737" width="250" height="36" rx="18" fill="#ff7b72" opacity="0.13"/><text x="1029" y="761" font-size="17" font-weight="900" fill="#ff7b72" text-anchor="middle">quit + trust &lt; 60 → 퀘스트 실패</text></g>
+<g class="font"><rect x="1174" y="737" width="250" height="36" rx="18" fill="#e3b341" opacity="0.13"/><text x="1299" y="761" font-size="17" font-weight="900" fill="#e3b341" text-anchor="middle">maxTurns → 강제 판정</text></g>
+<path d="M 1575.0 490 C 1438 490, 1438 635, 1300 635" fill="none" stroke="#7b8492" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowMuted)" stroke-dasharray="11 9"/>
+<g class="font"><rect x="88" y="862" width="392" height="250" rx="26" fill="#000" opacity="0.22"/>
+<rect x="80" y="850" width="392" height="250" rx="26" fill="#302407" stroke="#67520f" stroke-width="2.5"/>
+<rect x="80" y="850" width="392" height="78" rx="26" fill="#e3b341" opacity="0.13"/>
+<circle cx="123" cy="889" r="23" fill="#e3b341"/>
+<text x="123" y="897" class="font num" text-anchor="middle">6A</text>
+<text x="156" y="898" class="font card-title" fill="#e3b341">결과 전달</text>
+<text x="108" y="966.0" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">FreeChatSystemsAdapter와</text>
+<text x="108" y="995.8" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">FreeInputPhaseBridge가</text>
+<text x="108" y="1025.6" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">성공/실패 결과를 넘김</text>
+<rect x="108" y="1026" width="90" height="32" rx="16" fill="#e3b341" opacity="0.14"/><text x="153.0" y="1048" class="font badge" fill="#e3b341" text-anchor="middle">Notify</text>
+<rect x="208" y="1026" width="150" height="32" rx="16" fill="#e3b341" opacity="0.14"/><text x="283.0" y="1048" class="font badge" fill="#e3b341" text-anchor="middle">SubmitResult</text></g>
+<path d="M 480 975 L 492 975" fill="none" stroke="#7b8492" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowMuted)"/>
+<g class="font"><rect x="510" y="862" width="392" height="250" rx="26" fill="#000" opacity="0.22"/>
+<rect x="502" y="850" width="392" height="250" rx="26" fill="#302407" stroke="#67520f" stroke-width="2.5"/>
+<rect x="502" y="850" width="392" height="78" rx="26" fill="#e3b341" opacity="0.13"/>
+<circle cx="545" cy="889" r="23" fill="#e3b341"/>
+<text x="545" y="897" class="font num" text-anchor="middle">6B</text>
+<text x="578" y="898" class="font card-title" fill="#e3b341">플로우 결정</text>
+<text x="530" y="966.0" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">FlowOrchestrator가</text>
+<text x="530" y="995.8" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">Blackboard bool과 stepId로</text>
+<text x="530" y="1025.6" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">다음 단계를 선택</text>
+<rect x="530" y="1026" width="160" height="32" rx="16" fill="#e3b341" opacity="0.14"/><text x="610.0" y="1048" class="font badge" fill="#e3b341" text-anchor="middle">branchBoolKey</text>
+<rect x="700" y="1026" width="130" height="32" rx="16" fill="#e3b341" opacity="0.14"/><text x="765.0" y="1048" class="font badge" fill="#e3b341" text-anchor="middle">nextStepId</text></g>
+<path d="M 902 975 L 914 975" fill="none" stroke="#7b8492" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowMuted)"/>
+<g class="font"><rect x="932" y="862" width="392" height="250" rx="26" fill="#000" opacity="0.22"/>
+<rect x="924" y="850" width="392" height="250" rx="26" fill="#302407" stroke="#67520f" stroke-width="2.5"/>
+<rect x="924" y="850" width="392" height="78" rx="26" fill="#e3b341" opacity="0.13"/>
+<circle cx="967" cy="889" r="23" fill="#e3b341"/>
+<text x="967" y="897" class="font num" text-anchor="middle">6C</text>
+<text x="1000" y="898" class="font card-title" fill="#e3b341">3D 이벤트</text>
+<text x="952" y="966.0" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">Conversation / FreeInput / Gameplay</text>
+<text x="952" y="995.8" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">스텝에 따라 NPC, 버튼, 맵 오브젝트</text>
+<text x="952" y="1025.6" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">트리거를 활성화</text>
+<rect x="952" y="1026" width="180" height="32" rx="16" fill="#e3b341" opacity="0.14"/><text x="1042.0" y="1048" class="font badge" fill="#e3b341" text-anchor="middle">LocationTrigger</text>
+<rect x="1142" y="1026" width="130" height="32" rx="16" fill="#e3b341" opacity="0.14"/><text x="1207.0" y="1048" class="font badge" fill="#e3b341" text-anchor="middle">JumpToStep</text></g>
+<path d="M 1324 975 L 1336 975" fill="none" stroke="#7b8492" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowMuted)"/>
+<g class="font"><rect x="1354" y="862" width="392" height="250" rx="26" fill="#000" opacity="0.22"/>
+<rect x="1346" y="850" width="392" height="250" rx="26" fill="#092714" stroke="#1c532e" stroke-width="2.5"/>
+<rect x="1346" y="850" width="392" height="78" rx="26" fill="#39d353" opacity="0.13"/>
+<circle cx="1389" cy="889" r="23" fill="#39d353"/>
+<text x="1389" y="897" class="font num" text-anchor="middle">7</text>
+<text x="1422" y="898" class="font card-title" fill="#39d353">저장·로그</text>
+<text x="1374" y="966.0" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">완료 stepId와 맵 위치를 저장하고</text>
+<text x="1374" y="995.8" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">sessionId 기반 텔레메트리로</text>
+<text x="1374" y="1025.6" class="font" font-size="21" font-weight="400" fill="#d8dee9" text-anchor="start">플레이 로그를 남김</text>
+<rect x="1374" y="1026" width="120" height="32" rx="16" fill="#39d353" opacity="0.14"/><text x="1434.0" y="1048" class="font badge" fill="#39d353" text-anchor="middle">SaveEntry</text>
+<rect x="1504" y="1026" width="120" height="32" rx="16" fill="#39d353" opacity="0.14"/><text x="1564.0" y="1048" class="font badge" fill="#39d353" text-anchor="middle">Telemetry</text></g>
+<path d="M 900.0 785 C 799 785, 799 850, 698.0 850" fill="none" stroke="#7b8492" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowMuted)" stroke-dasharray="11 9"/>
+<g class="font">
+ <rect x="85" y="1132" width="1630" height="1" fill="#30363d"/>
+ <text x="85" y="1162" font-size="18" fill="#9aa4b2">핵심 스크립트: FreeChatSceneController · NpcPromptTableSO · BackendApiClient · FreeChatModels · NpcSessionStateManager · FlowOrchestrator · FlowLocationTrigger · FlowProgressRuntimeService</text>
+ <text x="85" y="1188" font-size="16" fill="#6e7681">정적 사이트 패키지: index.html · src/styles.css · src/script.js · assets/infographic · references/original diagrams</text>
+</g>
+</svg>
